@@ -1,0 +1,35 @@
+{
+ "id": "./",
+ "name": "لجنة مؤتمرات عائلات صيف ٢٠٢٦",
+ "short_name": "مؤتمرات عائلات",
+ "description": "تسجيلات مؤتمرات عائلات صيف ٢٠٢٦",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#123f7a",
+ "categories": [
+  "education",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
