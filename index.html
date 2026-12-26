@@ -118,6 +118,9 @@ h2{font-size:32px}
 .card{flex-wrap:wrap;padding:18px 0 14px}.card img{flex:0 0 100%;width:100%}.card img,.cover{display:block;height:auto;border-radius:14px}.cover{width:100%;max-width:560px;margin:4px 0 14px}
 @media(min-width:600px){.card{flex-wrap:nowrap}.card img{flex:0 0 260px;width:260px}}
 #inst{background:var(--tint);border-radius:14px;padding:14px 16px;margin-top:18px}#inst p{margin:0 0 8px}#inst button{min-height:44px;padding:0 18px;border-radius:22px;text-align:center}#go{background:#123f7a;color:#fff;font-weight:600}
+.line{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.line .row{border:0;flex:1}
+.dl{flex:none;min-width:52px;height:44px;padding:0 8px;border-radius:22px;border:1px solid var(--line);color:var(--sea);font-size:13px;font-weight:600;display:grid;place-items:center}.dl svg{width:20px;height:20px;fill:currentColor}.dl.ok{background:var(--sea);color:var(--bg);border-color:var(--sea)}
+.all{width:100%;min-height:48px;border-radius:12px;background:#123f7a;color:#fff;font-weight:600;text-align:center;margin:14px 0 6px;padding:8px 14px}.note{font-size:14px;color:var(--soft);margin:0 0 6px}
 .none{padding:32px 0;color:var(--soft)}
 #player{position:fixed;inset:auto 0 0;background:#0d2f5e;color:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 #player b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -175,8 +178,49 @@ const row = (c, s, showConf) => {
   const { C, S } = get(c + '-' + s), id = c + '-' + s, p = st.pos[id], on = id === cur;
   const sub = [showConf && C.name, S.speaker, S.dur && 'المدة ' + ar(S.dur), !S.url ? (S.yt ? 'شاهده على يوتيوب' : 'قريبًا') : p?.done ? 'تم الاستماع' : ''].filter(Boolean).join('، ');
   if (!S.url && S.yt) return `<a class="row" href="https://www.youtube.com/watch?v=${S.yt}" target="_blank" rel="noopener"><span class="num">${ar(s + 1)}</span><span class="txt"><b>${esc(S.title)}</b><small>${esc(sub)}</small></span><span class="ic">${VID}</span></a>`;
-  return `<button class="row ${on ? 'on' : ''}" data-play="${id}" ${S.url ? '' : 'disabled'}><span class="num">${ar(s + 1)}</span><span class="txt"><b>${esc(S.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${p?.d && !p.done ? `<span class="bar"><i style="width:${p.t / p.d * 100}%"></i></span>` : ''}</span>${S.url ? `<span class="ic">${on && !a.paused ? PAUSE : PLAY}</span>` : ''}</button>`;
+  const wrap = b => S.url && store2 ? `<div class="line">${b}${dlBtn(S.url)}</div>` : b;
+  return wrap(`<button class="row ${on ? 'on' : ''}" data-play="${id}" ${S.url ? '' : 'disabled'}><span class="num">${ar(s + 1)}</span><span class="txt"><b>${esc(S.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${p?.d && !p.done ? `<span class="bar"><i style="width:${p.t / p.d * 100}%"></i></span>` : ''}</span>${S.url ? `<span class="ic">${on && !a.paused ? PAUSE : PLAY}</span>` : ''}</button>`);
 };
+// التحميل للاستماع بدون إنترنت
+const store2 = 'caches' in self && location.protocol.startsWith('http'), BOX = 'families2026-audio', saved2 = new Set(), prog = {}, queue = [];
+let busy = null, armed = null, blobUrl = null, stopper = null;
+const DL = '<svg viewBox="0 0 24 24"><path d="M10.500 3h3v9h4L12 18l-5.500-6h4zM4 19h16v2.500H4z"/></svg>', OK = '<svg viewBox="0 0 24 24"><path d="M9.500 18.500L3 12l2-2 4.500 4.500L19 5l2 2z"/></svg>';
+const dlFace = u => armed === u ? ['ok', 'امسح؟', 'تأكيد مسح النسخة المحملة'] : saved2.has(u) ? ['ok', OK, 'محمّل، اضغط للمسح'] : u in prog ? ['', ar(prog[u]) + '٪', 'جاري التحميل، اضغط للإلغاء'] : ['', DL, 'تحميل للاستماع بدون إنترنت'];
+const dlBtn = u => { const [k, t, l] = dlFace(u); return `<button class="dl ${k}" data-dl="${esc(u)}" aria-label="${l}">${t}</button>` };
+const paint = u => document.querySelectorAll('.dl').forEach(b => { if (b.dataset.dl === u) b.outerHTML = dlBtn(u) });
+const allBox = C => {
+  const L = C.sessions.map(s => s.url).filter(Boolean); if (!store2 || !L.length) return '';
+  const n = L.filter(u => saved2.has(u)).length, w = L.some(u => u in prog);
+  return `<button class="all" data-all>${w ? 'إيقاف التحميل' : n === L.length ? 'المؤتمر محمّل، شغال بدون إنترنت' : n ? 'حمّل باقي المؤتمر' : 'حمّل المؤتمر للاستماع بدون إنترنت'}</button><p class="note" id="dlnote" role="status">${ar(n)} من ${ar(L.length)} محمّل على الجهاز. خلّي التطبيق مفتوح أثناء التحميل.</p>`;
+};
+async function pump() {
+  if (busy || !queue.length) return;
+  const u = busy = queue.shift(); stopper = new AbortController(); let fail = '';
+  try {
+    const res = await fetch(u, { signal: stopper.signal, cache: 'no-store' }); if (!res.ok) throw Error('http');
+    const total = +res.headers.get('content-length') || 0, parts = [], rd = res.body.getReader(); let got = 0, shown = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; const pc = total ? Math.min(99, Math.floor(got / total * 100)) : 0; if (pc !== shown) { prog[u] = shown = pc; paint(u) } }
+    if (total && got < total) throw Error('short');
+    await (await caches.open(BOX)).put(u, new Response(new Blob(parts, { type: 'audio/mpeg' }), { headers: { 'content-type': 'audio/mpeg' } }));
+    saved2.add(u);
+  } catch (e) { if (e.name === 'QuotaExceededError') { fail = 'المساحة على الجهاز مش كفاية.'; for (const q of queue.splice(0)) delete prog[q] } else if (e.name !== 'AbortError') fail = 'التحميل وقف. راجع الإنترنت وجرّب تاني.' }
+  delete prog[u]; busy = null; draw(); if (fail && $('dlnote')) $('dlnote').textContent = fail; pump();
+}
+const want2 = u => { if (saved2.has(u) || u in prog) return; prog[u] = 0; queue.push(u); navigator.storage?.persist?.().catch(() => {}) };
+const drop = u => { const i = queue.indexOf(u); if (i >= 0) { queue.splice(i, 1); delete prog[u] } else if (busy === u) stopper.abort() };
+async function dl(u) {
+  if (saved2.has(u)) { if (armed !== u) { const old = armed; armed = u; if (old) paint(old); paint(u); return setTimeout(() => { if (armed === u) { armed = null; paint(u) } }, 4000) } armed = null; await (await caches.open(BOX)).delete(u); saved2.delete(u) }
+  else if (u in prog) drop(u); else { want2(u); pump() }
+  draw();
+}
+function dlAll() { const m = location.hash.match(/^#conf-(\d+)$/), L = CONFERENCES[m[1] - 1].sessions.map(s => s.url).filter(Boolean); if (L.some(u => u in prog)) L.forEach(drop); else { L.forEach(want2); pump() } draw() }
+async function setSrc(id, u) {
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null }
+  if (saved2.has(u)) { const hit = await caches.match(u, { cacheName: BOX }).catch(() => null), b = hit && await hit.blob(); if (cur !== id) return; if (b) { blobUrl = URL.createObjectURL(b); a.src = blobUrl } else a.src = u } else a.src = u;
+  a.playbackRate = a.defaultPlaybackRate = st.rate; start();
+}
+if (store2) caches.open(BOX).then(c => c.keys()).then(k => { const all = CONFERENCES.flatMap(c => c.sessions.map(s => s.url)); k.forEach(q => { const u = all.find(x => x && new URL(x).href === q.url); if (u) saved2.add(u) }); draw() }).catch(() => {});
+
 const confRow = (C, c) => `<button class="row card" data-go="${c + 1}"><img src="${COVERS[c]}" alt="" width="497" height="277"><span class="num">${ar(c + 1)}</span><span class="txt"><b>${esc(C.theme)}</b><small>${esc(C.name)}</small><small>${esc(C.info)}</small></span></button>`;
 
 function draw() {
@@ -188,7 +232,7 @@ function draw() {
     CONFERENCES.forEach((C, i) => C.sessions.forEach((S, j) => { if (norm(S.title + ' ' + S.speaker).includes(q)) h += row(i, j, true) }));
     h ||= '<p class="none">مفيش نتايج. جرّب كلمة تانية.</p>';
   } else if (C) {
-    h = `<button class="back" data-go="0">كل المؤتمرات</button><img class="cover" src="${COVERS[c]}" alt="" width="497" height="277"><div class="head"><h2>${esc(C.theme)}</h2>${[C.verse, C.name, C.info, C.singer && 'المرنم: ' + C.singer, C.speakers && 'خدام الرب: ' + C.speakers].filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}</div>` + C.sessions.map((_, s) => row(c, s)).join('');
+    h = `<button class="back" data-go="0">كل المؤتمرات</button><img class="cover" src="${COVERS[c]}" alt="" width="497" height="277"><div class="head"><h2>${esc(C.theme)}</h2>${[C.verse, C.name, C.info, C.singer && 'المرنم: ' + C.singer, C.speakers && 'خدام الرب: ' + C.speakers].filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}</div>` + allBox(C) + C.sessions.map((_, s) => row(c, s)).join('');
   } else {
     const L = st.last && !cur && get(st.last);
     if (L && L.S.url) h = `<button class="cont" data-play="${st.last}"><span class="ic">${PLAY}</span><span class="txt"><b>كمّل الاستماع</b><small>${esc(L.C.name + '، ' + L.S.title)}</small></span></button>`;
@@ -204,7 +248,7 @@ function load(id) {
   const p = st.pos[id]; want = p && !p.done ? p.t : 0;
   $('player').hidden = false; $('now').textContent = x.S.title; $('msg').textContent = 'جاري التحميل…';
   $('seek').value = 0; $('cur').textContent = fmt(want); $('dur').textContent = '0:00';
-  a.src = x.S.url; a.playbackRate = a.defaultPlaybackRate = st.rate; start(); save();
+  setSrc(id, x.S.url); save();
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: x.S.title, artist: x.S.speaker || x.C.name, album: document.title, artwork: [{ src: COVERS[x.c], sizes: '497x277', type: 'image/webp' }] });
   $('next').style.visibility = nextId() ? '' : 'hidden'; draw();
 }
@@ -228,7 +272,7 @@ $('next').onclick = () => { const n = nextId(); if (n) load(n) };
 const showRate = () => { $('rate').textContent = st.rate + 'x' }; showRate();
 $('rate').onclick = () => { const R = [1, 1.25, 1.5, 1.75, 2, .75]; st.rate = R[(R.indexOf(st.rate) + 1) % R.length]; a.playbackRate = a.defaultPlaybackRate = st.rate; showRate(); save() };
 if ('mediaSession' in navigator) for (const [k, f] of [['play', start], ['pause', () => a.pause()], ['seekbackward', () => jump(-15)], ['seekforward', () => jump(30)], ['nexttrack', () => $('next').click()]]) try { navigator.mediaSession.setActionHandler(k, f) } catch {}
-$('view').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.play) load(b.dataset.play); else if (b.dataset.go) { $('q').value = ''; location.hash = +b.dataset.go ? 'conf-' + b.dataset.go : ''; draw(); scrollTo(0, 0) } };
+$('view').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.dl) dl(b.dataset.dl); else if ('all' in b.dataset) dlAll(); else if (b.dataset.play) load(b.dataset.play); else if (b.dataset.go) { $('q').value = ''; location.hash = +b.dataset.go ? 'conf-' + b.dataset.go : ''; draw(); scrollTo(0, 0) } };
 // التثبيت على الشاشة الرئيسية
 const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let ask; const offer = t => { if (app || st.noInst) return; $('how').textContent = t; $('inst').hidden = false };
