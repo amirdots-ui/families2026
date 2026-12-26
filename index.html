@@ -101,7 +101,6 @@ header img{display:block;width:min(300px,78vw);height:auto;margin:auto;padding:1
 .band{background:#123f7a;color:#fff;border-bottom:5px solid var(--sun);padding:16px 0;text-align:center}
 h1{font-size:clamp(28px,7.6vw,42px);text-wrap:balance}
 h2{font-size:32px}
-.search{width:100%;height:52px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 16px;margin:20px 0 8px}
 .row{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 0;border-bottom:1px solid var(--line)}
 .row{color:inherit;text-decoration:none}.num{flex:none;width:48px;font:400 38px/1 Lalezar,Tahoma,sans-serif;color:var(--sea);text-align:center}
 .txt{flex:1}.txt b{display:block;font-weight:600}.txt small{display:block;font-size:14px;color:var(--soft)}
@@ -120,8 +119,8 @@ h2{font-size:32px}
 #inst{background:var(--tint);border-radius:14px;padding:14px 16px;margin-top:18px}#inst p{margin:0 0 8px}#inst button{min-height:44px;padding:0 18px;border-radius:22px;text-align:center}#go{background:#123f7a;color:#fff;font-weight:600}
 .line{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.line .row{border:0;flex:1}
 .dl{flex:none;min-width:52px;height:44px;padding:0 8px;border-radius:22px;border:1px solid var(--line);color:var(--sea);font-size:13px;font-weight:600;display:grid;place-items:center}.dl svg{width:20px;height:20px;fill:currentColor}.dl.ok{background:var(--sea);color:var(--bg);border-color:var(--sea)}
+.yt{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);color:light-dark(#d00000,#ff5a5a);display:grid;place-items:center}.yt svg{width:24px;height:24px;fill:currentColor}.line .num,a.row .num{width:34px}.line .row,a.row{gap:10px}
 .all{width:100%;min-height:48px;border-radius:12px;background:#123f7a;color:#fff;font-weight:600;text-align:center;margin:14px 0 6px;padding:8px 14px}.note{font-size:14px;color:var(--soft);margin:0 0 6px}
-.none{padding:32px 0;color:var(--soft)}
 #player{position:fixed;inset:auto 0 0;background:#0d2f5e;color:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 #player b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #msg{font-size:14px;color:#c4e2f1;min-height:22px}
@@ -140,7 +139,6 @@ h2{font-size:32px}
 </header>
 <main class="wrap">
   <div id="inst" hidden><p id="how"></p><button id="go" hidden>تثبيت التطبيق</button> <button id="no">مش دلوقتي</button></div>
-  <input class="search" id="q" type="search" placeholder="ابحث عن مؤتمر أو اجتماع أو متكلم" aria-label="بحث">
   <div id="view"></div>
 </main>
 
@@ -167,7 +165,6 @@ const VID = '<svg viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 012 2v10a2 2 0 01-2
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-const norm = s => String(s ?? '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const fmt = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x };
 let st = { pos: {}, last: null, rate: 1 }, cur = null, want = 0, drag = false, saved = 0;
 try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY))) } catch {}
@@ -177,8 +174,8 @@ const get = id => { const [c, s] = String(id).split('-').map(Number), C = CONFER
 const row = (c, s, showConf) => {
   const { C, S } = get(c + '-' + s), id = c + '-' + s, p = st.pos[id], on = id === cur;
   const sub = [showConf && C.name, S.speaker, S.dur && 'المدة ' + ar(S.dur), !S.url ? (S.yt ? 'شاهده على يوتيوب' : 'قريبًا') : p?.done ? 'تم الاستماع' : ''].filter(Boolean).join('، ');
-  if (!S.url && S.yt) return `<a class="row" href="https://www.youtube.com/watch?v=${S.yt}" target="_blank" rel="noopener"><span class="num">${ar(s + 1)}</span><span class="txt"><b>${esc(S.title)}</b><small>${esc(sub)}</small></span><span class="ic">${VID}</span></a>`;
-  const wrap = b => S.url && store2 ? `<div class="line">${b}${dlBtn(S.url)}</div>` : b;
+  if (!S.url && S.yt) return `<a class="row" href="https://www.youtube.com/watch?v=${S.yt}" target="_blank" rel="noopener"><span class="num">${ar(s + 1)}</span><span class="txt"><b>${esc(S.title)}</b><small>${esc(sub)}</small></span><span class="yt">${VID}</span></a>`;
+  const wrap = b => S.url && store2 ? `<div class="line">${b}${S.yt ? `<a class="yt" href="https://www.youtube.com/watch?v=${S.yt}" target="_blank" rel="noopener" aria-label="مشاهدة ${esc(S.title)} على يوتيوب">${VID}</a>` : ''}${dlBtn(S.url)}</div>` : b;
   return wrap(`<button class="row ${on ? 'on' : ''}" data-play="${id}" ${S.url ? '' : 'disabled'}><span class="num">${ar(s + 1)}</span><span class="txt"><b>${esc(S.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${p?.d && !p.done ? `<span class="bar"><i style="width:${p.t / p.d * 100}%"></i></span>` : ''}</span>${S.url ? `<span class="ic">${on && !a.paused ? PAUSE : PLAY}</span>` : ''}</button>`);
 };
 // التحميل للاستماع بدون إنترنت
@@ -224,14 +221,10 @@ if (store2) caches.open(BOX).then(c => c.keys()).then(k => { const all = CONFERE
 const confRow = (C, c) => `<button class="row card" data-go="${c + 1}"><img src="${COVERS[c]}" alt="" width="497" height="277"><span class="num">${ar(c + 1)}</span><span class="txt"><b>${esc(C.theme)}</b><small>${esc(C.name)}</small><small>${esc(C.info)}</small></span></button>`;
 
 function draw() {
-  const q = norm($('q').value.trim()), m = location.hash.match(/^#conf-(\d+)$/), c = m ? m[1] - 1 : -1, C = CONFERENCES[c];
-  $('hero').hidden = !!C && !q;
+  const m = location.hash.match(/^#conf-(\d+)$/), c = m ? m[1] - 1 : -1, C = CONFERENCES[c];
+  $('hero').hidden = !!C;
   let h = '';
-  if (q) {
-    CONFERENCES.forEach((C, i) => { if (norm([C.name, C.theme, C.info, C.singer, C.speakers].join(' ')).includes(q)) h += confRow(C, i) });
-    CONFERENCES.forEach((C, i) => C.sessions.forEach((S, j) => { if (norm(S.title + ' ' + S.speaker).includes(q)) h += row(i, j, true) }));
-    h ||= '<p class="none">مفيش نتايج. جرّب كلمة تانية.</p>';
-  } else if (C) {
+  if (C) {
     h = `<button class="back" data-go="0">كل المؤتمرات</button><img class="cover" src="${COVERS[c]}" alt="" width="497" height="277"><div class="head"><h2>${esc(C.theme)}</h2>${[C.verse, C.name, C.info, C.singer && 'المرنم: ' + C.singer, C.speakers && 'خدام الرب: ' + C.speakers].filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}</div>` + allBox(C) + C.sessions.map((_, s) => row(c, s)).join('');
   } else {
     const L = st.last && !cur && get(st.last);
@@ -272,7 +265,7 @@ $('next').onclick = () => { const n = nextId(); if (n) load(n) };
 const showRate = () => { $('rate').textContent = st.rate + 'x' }; showRate();
 $('rate').onclick = () => { const R = [1, 1.25, 1.5, 1.75, 2, .75]; st.rate = R[(R.indexOf(st.rate) + 1) % R.length]; a.playbackRate = a.defaultPlaybackRate = st.rate; showRate(); save() };
 if ('mediaSession' in navigator) for (const [k, f] of [['play', start], ['pause', () => a.pause()], ['seekbackward', () => jump(-15)], ['seekforward', () => jump(30)], ['nexttrack', () => $('next').click()]]) try { navigator.mediaSession.setActionHandler(k, f) } catch {}
-$('view').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.dl) dl(b.dataset.dl); else if ('all' in b.dataset) dlAll(); else if (b.dataset.play) load(b.dataset.play); else if (b.dataset.go) { $('q').value = ''; location.hash = +b.dataset.go ? 'conf-' + b.dataset.go : ''; draw(); scrollTo(0, 0) } };
+$('view').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.dl) dl(b.dataset.dl); else if ('all' in b.dataset) dlAll(); else if (b.dataset.play) load(b.dataset.play); else if (b.dataset.go) { location.hash = +b.dataset.go ? 'conf-' + b.dataset.go : ''; draw(); scrollTo(0, 0) } };
 // التثبيت على الشاشة الرئيسية
 const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let ask; const offer = t => { if (app || st.noInst) return; $('how').textContent = t; $('inst').hidden = false };
@@ -282,7 +275,7 @@ addEventListener('appinstalled', () => $('inst').hidden = true);
 $('go').onclick = async () => { await ask.prompt(); $('inst').hidden = true };
 $('no').onclick = () => { st.noInst = 1; save(); $('inst').hidden = true };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-$('q').oninput = draw; addEventListener('hashchange', () => { draw(); scrollTo(0, 0) }); addEventListener('pagehide', store);
+addEventListener('hashchange', () => { draw(); scrollTo(0, 0) }); addEventListener('pagehide', store);
 icon();
 }
 </script>
