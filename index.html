@@ -19,15 +19,15 @@ const ORD = ['الأول','الثاني','الثالث','الرابع','الخا
 const S = t => t.split(' ').map((d, i) => ({ title: 'الاجتماع ' + ORD[i], speaker: '', dur: d === '-' ? '' : d, url: '' }));
 const CONFERENCES = [
   { name: 'مؤتمر عائلات ١ العجمي', theme: 'سلام لكم', verse: 'يوحنا ٢٠: ١٩', info: 'من ٢٠ إلى ٢٣ يونيو ٢٠٢٦', singer: '', speakers: 'الأخ/ عوني لويس، الأخ/ عصام عزت، الأخ/ مايكل عفت',
-    sessions: S('1:25:33 1:32:15 1:15:52 1:18:40 1:25:36 1:29:42 1:24:23') },
+    sessions: S('1:25:33 1:32:15 1:15:52 1:18:40 1:25:36 1:28:06 1:24:23') },
   { name: 'مؤتمر عائلات ١ السويس', theme: 'اتبعني أنت', verse: 'يوحنا ٢١: ٢٢', info: 'من ٢٧ إلى ٣٠ يونيو ٢٠٢٦', singer: 'د/ نادر نصحي', speakers: 'د/ محب نصيف، د/ فايز فؤاد',
-    sessions: S('1:44:23 1:46:46 1:41:10 1:38:34 1:33:26 1:37:12 1:41:48') },
+    sessions: S('1:12:48 1:18:30 1:26:13 1:02:20 56:07 1:12:38 1:08:18') },
   { name: 'مؤتمر عائلات ٢ العجمي', theme: 'حياتي... قصد وهدف', verse: 'أفسس ٢: ١٠', info: 'من ١٨ إلى ٢١ يوليو ٢٠٢٦', singer: 'د/ جيمي بطرس', speakers: 'د/ عصام عزت، الأخ/ عياد ظريف، الأخ/ أفرايم فخري',
-    sessions: S('1:27:04 1:41:04 1:27:13 1:39:11 1:41:10 1:39:22 1:07:42 1:43:06') },
+    sessions: S('51:55 53:55 1:02:18 59:46 1:02:24 55:18 1:06:03 1:43:06') },
   { name: 'مؤتمر عائلات ٢ السويس', theme: 'إذا يسوع لاقاهما', verse: 'متى ٢٨: ٩', info: 'من ٢٥ إلى ٢٨ يوليو ٢٠٢٦', singer: 'الأخ/ باسم فتحي', speakers: 'د/ محب نصيف، د/ عادل حبيب',
-    sessions: S('1:36:21 1:38:52 1:22:05 1:51:18 1:50:50 1:41:31 1:40:21') },
+    sessions: S('56:00 1:14:37 53:56 1:06:45 1:04:24 1:05:03 1:09:15') },
   { name: 'مؤتمر عائلات ٣ العجمي', theme: 'تاجروا حتى آتي', verse: 'لوقا ١٩: ١٣', info: 'من ٨ إلى ١١ أغسطس ٢٠٢٦', singer: 'الأخ/ باسم رشدي', speakers: 'د/ عصام عزت، د/ أسامة عاطف، د/ مايكل عفت',
-    sessions: S('1:26:19 1:40:14 1:35:32 1:39:49 1:23:05 1:39:12 1:39:35') },
+    sessions: S('1:10:17 52:38 1:27:07 1:00:51 1:06:16 50:27 50:43') },
   { name: 'مؤتمر عائلات ٤ العجمي', theme: 'لا لأنفسنا', verse: '٢ كورنثوس ٥: ١٥', info: 'من ١٥ إلى ١٨ أغسطس ٢٠٢٦', singer: 'الأخ/ باسم شكري', speakers: 'د/ عصام عزت، د/ فايز فؤاد، د/ مايكل عفت',
     sessions: S('1:39:52 1:39:48 1:27:08 1:38:58 1:43:04 - -') },
   { name: 'مؤتمر عائلات ٣ السويس', theme: 'دراسات عن الروح القدس', verse: '', info: 'من ٢٢ إلى ٢٥ أغسطس ٢٠٢٦', singer: 'الأخ/ سعيد ثابت', speakers: 'د/ فريد زكي، الأخ/ أيمن يوسف',
@@ -46,13 +46,45 @@ const LINKS = [
     'https://archive.org/download/conf-01-2_202612/conf%2001%20%283%29.mp3',
     'https://archive.org/download/conf-01-2_202612/conf%2001%20%284%29.mp3',
     'https://archive.org/download/conf-01-2_202612/conf%2001%20%285%29.mp3',
-    '',
+    'https://archive.org/download/conf-01-2_202612/conf%2001%20%286%29.mp3',
     'https://archive.org/download/conf-01-2_202612/conf%2001%20%287%29.mp3'
   ],
-  [], // ١ السويس
-  [], // ٢ العجمي (٨ اجتماعات)
-  [], // ٢ السويس
-  [], // ٣ العجمي
+  [ // ١ السويس
+    'https://archive.org/download/conf-05-3_202612/conf%2002%20%281%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2002%20%282%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2002%20%283%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2002%20%284%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2002%20%285%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2002%20%286%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2002%20%287%29.mp3'
+  ],
+  [ // ٢ العجمي (٨ اجتماعات)
+    'https://archive.org/download/conf-05-3_202612/conf%2003%20%281%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2003%20%282%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2003%20%283%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2003%20%284%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2003%20%285%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2003%20%286%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2003%20%287%29.mp3'
+  ],
+  [ // ٢ السويس
+    'https://archive.org/download/conf-05-3_202612/conf%2004%20%281%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2004%20%282%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2004%20%283%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2004%20%284%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2004%20%285%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2004%20%286%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2004%20%287%29.mp3'
+  ],
+  [ // ٣ العجمي
+    'https://archive.org/download/conf-05-3_202612/conf%2005%20%281%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2005%20%282%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2005%20%283%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2005%20%284%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2005%20%285%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2005%20%286%29.mp3',
+    'https://archive.org/download/conf-05-3_202612/conf%2005%20%287%29.mp3'
+  ],
   [], // ٤ العجمي
   [], // ٣ السويس
   [], // ٥ العجمي
